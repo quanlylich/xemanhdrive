@@ -345,14 +345,21 @@
     }
 
     @media (max-width: 768px) {
-      .header-nav {
-        display: none;
-      }
       .header-inner {
-        height: 58px;
+        height: auto;
+        min-height: 58px;
+        padding-block: 8px;
+        flex-wrap: wrap;
+        gap: 8px 12px;
       }
-      .brand-pill {
-        display: none;
+      .header-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .nav-link-btn {
+        padding: 6px 10px;
+        font-size: 0.8rem;
       }
       .btn {
         padding: 7px 12px;
@@ -721,14 +728,17 @@
 
     @media (max-width: 680px) {
       .showcase-float-card {
-        display: none;
+        left: 8px;
+        bottom: 24px;
+        max-width: 175px;
+        padding: 8px 10px;
       }
       .hero-showcase {
-        height: 215px;
+        height: 225px;
       }
       .showcase-phone {
         width: 268px;
-        height: 210px;
+        height: 215px;
       }
     }
 
@@ -1353,7 +1363,6 @@
     @media (max-width: 560px) {
       .masonry-grid.grid-medium { --row-height: 118px; gap: 4px; }
       .masonry-grid.grid-small { --row-height: 76px; gap: 3px; }
-      .masonry-grid.grid-small .card-download-btn { display: none; }
     }
 
     .photo-card {
@@ -1574,10 +1583,7 @@
       background: var(--primary-hover);
     }
 
-    @media (max-width: 560px) {
-      .lightbox-pill-btn span { display: none; }
-      .lightbox-pill-btn { width: 38px; padding: 0; justify-content: center; }
-    }
+
 
     .lightbox-nav {
       position: fixed;
@@ -2344,16 +2350,7 @@
       color: #ffffff;
     }
 
-    @media (max-width: 560px) {
-      .lightbox-heart-btn span {
-        display: none;
-      }
-      .lightbox-heart-btn {
-        width: 38px;
-        padding: 0;
-        justify-content: center;
-      }
-    }
+
 
     /* Admin Pending Users Box (Đồng bộ Index-v43) */
     .pending-users-box {
@@ -2434,6 +2431,36 @@
 
     .toast.toast-warning .toast-dot {
       background: #fda4af;
+    }
+    @media (max-width: 768px) {
+      .gallery-toolbar,
+      .panel-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .toolbar-controls-group {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 8px;
+      }
+      .gallery-search-input {
+        width: 100%;
+        max-width: none;
+      }
+      .admin-tabs {
+        padding: 8px 14px;
+      }
+      .modal-header {
+        padding: 14px 16px 12px;
+      }
+      .modal-body {
+        padding: 16px;
+      }
+      .user-dropdown-menu {
+        right: 0;
+        width: 205px;
+      }
     }
   </style>
 </head>
