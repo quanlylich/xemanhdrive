@@ -2462,6 +2462,185 @@
         width: 205px;
       }
     }
+    /* =====================================================================
+     * GHÉP ẢNH LAYOUT TỪ LINK DRIVE THEO MẪU THIẾT KẾ SẴN
+     * =================================================================== */
+    .layout-template-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .layout-template-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .layout-template-card {
+      border: 1.5px solid var(--line-strong);
+      border-radius: 14px;
+      padding: 12px;
+      background: var(--surface-muted);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: all var(--transition);
+    }
+
+    .layout-template-card:hover {
+      border-color: var(--primary-dark);
+      background: #ffffff;
+    }
+
+    .layout-template-card.is-selected {
+      border-color: var(--primary-dark);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 3px rgba(123, 17, 19, 0.12);
+    }
+
+    .layout-template-card strong {
+      font-size: 0.86rem;
+      color: var(--ink);
+    }
+
+    .layout-template-card span {
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .layout-mini-diagram {
+      height: 76px;
+      border-radius: 9px;
+      background: #e2e8f0;
+      padding: 6px;
+      display: flex;
+      gap: 5px;
+      overflow: hidden;
+    }
+
+    .layout-mini-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .layout-mini-box {
+      flex: 1;
+      border-radius: 4px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+    }
+
+    .layout-preview-stage-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+      border-radius: 14px;
+      background: #e2e8f0;
+      border: 1px solid var(--line);
+    }
+
+    .layout-canvas-preview {
+      max-width: 100%;
+      width: 340px;
+      height: auto;
+      border-radius: 12px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.18);
+      background: #ffffff;
+    }
+    .layout-section-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--surface-muted);
+      border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .layout-custom-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .layout-custom-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--line-strong);
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .layout-custom-chip.is-active {
+      border-color: var(--primary-dark);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .layout-slot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+    }
+
+    .layout-slot-card {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--line-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .layout-slot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .layout-slot-btns {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .layout-slot-card.is-swap-selected {
+      border-color: var(--primary-dark);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 2.5px rgba(123, 17, 19, 0.16);
+    }
+
+    .layout-slot-align-row {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .layout-range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .layout-range-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary-dark);
+    }
   </style>
 </head>
 <body>
@@ -2681,6 +2860,9 @@
           </button>
           <button type="button" class="btn btn-primary btn-sm" id="open-liked-modal-btn" hidden>
             <span>Gửi danh sách chọn</span>
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" id="open-layout-builder-btn">
+            <span>Ghép layout</span>
           </button>
         </div>
         <div class="toolbar-controls-group">
@@ -3188,6 +3370,164 @@
           <button type="submit" class="btn btn-primary btn-sm" id="popup-save-album-btn">Lưu thay đổi</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL GHÉP ẢNH LAYOUT TỪ LINK DRIVE -->
+  <div class="modal" id="layout-builder-modal" role="dialog" aria-modal="true" aria-hidden="true" style="z-index: 112;">
+    <div class="modal-backdrop" data-close-modal="layout-builder-modal"></div>
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <div>
+          <h2>Ghép ảnh layout từ Drive</h2>
+          <p class="modal-subtitle">Chọn mẫu layout thiết kế sẵn và nhập link ảnh Google Drive để ghép</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="layout-builder-modal" aria-label="Đóng">✕</button>
+      </div>
+
+      <div class="modal-body form-stack">
+        <div class="field">
+          <span>Chọn mẫu layout thiết kế sẵn:</span>
+          <div class="layout-template-grid" id="layout-template-picker">
+            <button type="button" class="layout-template-card is-selected" data-layout-tpl="triple-frame">
+              <div class="layout-mini-diagram">
+                <div class="layout-mini-col" style="flex:0.45; opacity:0.65;"><div class="layout-mini-box"></div></div>
+                <div class="layout-mini-col" style="flex:1.1; background:#fff; padding:4px; border-radius:4px;">
+                  <div class="layout-mini-box"></div>
+                  <div class="layout-mini-box"></div>
+                  <div class="layout-mini-box"></div>
+                </div>
+                <div class="layout-mini-col" style="flex:0.45; opacity:0.65;"><div class="layout-mini-box"></div></div>
+              </div>
+              <strong>Mẫu 1: Khung 3 ảnh dọc</strong>
+              <span>Khung trắng trung tâm ghép 3 ảnh dọc nối tiếp trên nền mờ.</span>
+            </button>
+
+            <button type="button" class="layout-template-card" data-layout-tpl="editorial-film">
+              <div class="layout-mini-diagram">
+                <div class="layout-mini-col" style="flex:0.35; opacity:0.6;"><div class="layout-mini-box"></div></div>
+                <div class="layout-mini-col" style="flex:1.3; background:#fff; padding:5px; border-radius:4px;">
+                  <div class="layout-mini-box" style="flex:2.2;"></div>
+                  <div class="layout-mini-box" style="flex:0.4;"></div>
+                </div>
+                <div class="layout-mini-col" style="flex:0.35; opacity:0.6;"><div class="layout-mini-box"></div></div>
+              </div>
+              <strong>Mẫu 2: Editorial Film</strong>
+              <span>1 ảnh chính nổi bật kèm tiêu đề thương hiệu và trích dẫn.</span>
+            </button>
+
+            <button type="button" class="layout-template-card" data-layout-tpl="wedding-collage">
+              <div class="layout-mini-diagram">
+                <div class="layout-mini-col">
+                  <div class="layout-mini-box"></div>
+                  <div class="layout-mini-box"></div>
+                </div>
+                <div class="layout-mini-col" style="flex:1.4;">
+                  <div class="layout-mini-box" style="flex:1.5;"></div>
+                  <div class="layout-mini-box" style="flex:0.7;"></div>
+                </div>
+              </div>
+              <strong>Mẫu 3: Collage sự kiện</strong>
+              <span>Bố cục nhiều khung ảnh phóng sự kèm mốc tháng/ngày trên nền mờ.</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quản lý và cập nhật layout mới từ file PSD hoặc PNG -->
+        <div class="layout-section-box">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+            <span class="field-label">Quản lý &amp; cập nhật layout mới từ file PSD hoặc PNG</span>
+            <input type="file" id="layout-psd-png-file-input" accept=".psd,.png,image/png,application/octet-stream" style="max-width:260px; font-size:0.78rem;" />
+          </div>
+          <div class="form-grid-2" style="align-items:end;">
+            <label class="field">
+              <span>Tên mẫu layout mới / cập nhật</span>
+              <input type="text" id="layout-custom-name-input" placeholder="Tên mẫu layout" />
+            </label>
+            <div class="field">
+              <span>Độ mờ lớp mẫu PSD/PNG: <strong id="layout-overlay-opacity-val">35%</strong></span>
+              <div class="layout-range-row">
+                <input type="range" id="layout-overlay-opacity-input" min="0" max="100" value="35" />
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" id="layout-save-custom-tpl-btn">Lưu mẫu layout</button>
+            <button type="button" class="btn btn-outline btn-sm" id="layout-update-custom-tpl-btn" disabled>Cập nhật mẫu</button>
+          </div>
+          <div class="layout-custom-list" id="layout-custom-tpl-list"></div>
+        </div>
+
+        <!-- Tự động xếp khung thông minh từ link Drive -->
+        <div class="layout-section-box">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+            <span class="field-label">Tự động xếp khung thông minh từ Google Drive</span>
+            <label class="checkbox-row">
+              <input type="checkbox" id="layout-smart-auto-tpl-check" checked />
+              <span>Tự chọn mẫu layout phù hợp số ảnh &amp; xem trước ngay</span>
+            </label>
+          </div>
+          <div class="form-grid-2" style="align-items:end;">
+            <label class="field">
+              <span>Link thư mục hoặc link ảnh Google Drive</span>
+              <input type="text" id="layout-auto-drive-source-input" placeholder="Link thư mục hoặc ảnh Drive" />
+            </label>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="layout-auto-pick-drive-btn">Tự động xếp khung</button>
+              <button type="button" class="btn btn-outline btn-sm" id="layout-use-current-album-btn">Xếp từ album đang mở</button>
+            </div>
+          </div>
+          <div class="field">
+            <span>Danh sách link ảnh theo thứ tự khung (mỗi dòng 1 link)</span>
+            <textarea id="layout-drive-links-input" rows="3" placeholder="Link ảnh Google Drive"></textarea>
+          </div>
+        </div>
+
+        <!-- Hoán đổi 2 khung & căn chỉnh ảnh từng khung -->
+        <div class="layout-section-box" id="layout-slot-manager-box">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+            <span class="field-label">Hoán đổi 2 khung &amp; căn chỉnh ảnh</span>
+            <span class="muted-text" id="layout-swap-status-text">Chọn 2 khung bất kỳ để hoán đổi vị trí</span>
+          </div>
+          <div class="layout-slot-grid" id="layout-slot-grid"></div>
+        </div>
+
+        <!-- Tỷ lệ xuất dọc/ngang & Nội dung chữ -->
+        <div class="form-grid-2">
+          <label class="field">
+            <span>Tỷ lệ khung xuất (Dọc / Ngang / Vuông)</span>
+            <select id="layout-aspect-ratio-select">
+              <option value="2:3">Dọc 2:3 (900 × 1350 px — Chuẩn in/album)</option>
+              <option value="9:16">Dọc 9:16 (1080 × 1920 px — Story/Mobile)</option>
+              <option value="4:5">Dọc 4:5 (1080 × 1350 px — Mạng xã hội)</option>
+              <option value="1:1">Vuông 1:1 (1200 × 1200 px)</option>
+              <option value="3:2">Ngang 3:2 (1500 × 1000 px — Trải trang)</option>
+              <option value="16:9">Ngang 16:9 (1600 × 900 px — Màn hình rộng)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Tiêu đề / Nhãn chính</span>
+            <input type="text" id="layout-header-text" placeholder="Tiêu đề" />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Dòng phụ / Ngày hoặc Trích dẫn</span>
+          <input type="text" id="layout-sub-text" placeholder="Dòng phụ" />
+        </label>
+
+        <div class="modal-footer-actions" style="justify-content:space-between; flex-wrap:wrap;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="layout-render-preview-btn">Xem trước layout</button>
+            <button type="button" class="btn btn-outline btn-sm" id="layout-download-png-btn" disabled>Tải ảnh layout</button>
+            <button type="button" class="btn btn-primary btn-sm" id="layout-insert-gallery-btn" disabled>Thêm vào album</button>
+          </div>
+        </div>
+
+        <div class="layout-preview-stage-wrap" id="layout-preview-wrap" hidden>
+          <canvas id="layout-render-canvas" width="900" height="1350" class="layout-canvas-preview"></canvas>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -6783,7 +7123,7 @@
       return;
     }
     if (e.key === "Escape") {
-      [confirmModalEl, editUserModalEl, editAlbumPopupModal, likedSelectionModal, shareReadyModal, adminModal, authModal, guideModal].forEach((m) => {
+      [confirmModalEl, editUserModalEl, editAlbumPopupModal, layoutBuilderModal, likedSelectionModal, shareReadyModal, adminModal, authModal, guideModal].forEach((m) => {
         if (m && m.classList.contains("open")) closeModal(m);
       });
     }
@@ -6879,6 +7219,776 @@
       }
     }
   }, { passive: false });
+
+  /* -----------------------------------------------------------------------
+   * TÍNH NĂNG GHÉP ẢNH LAYOUT TỪ LINK DRIVE THEO MẪU THIẾT KẾ SẴN
+   * --------------------------------------------------------------------- */
+  const STORAGE_CUSTOM_LAYOUTS = "gallery_custom_psd_png_layouts_v1";
+
+  const openLayoutBuilderBtn = document.getElementById("open-layout-builder-btn");
+  const layoutBuilderModal = document.getElementById("layout-builder-modal");
+  const layoutTemplatePicker = document.getElementById("layout-template-picker");
+  const layoutPsdPngFileInput = document.getElementById("layout-psd-png-file-input");
+  const layoutCustomNameInput = document.getElementById("layout-custom-name-input");
+  const layoutOverlayOpacityInput = document.getElementById("layout-overlay-opacity-input");
+  const layoutOverlayOpacityVal = document.getElementById("layout-overlay-opacity-val");
+  const layoutSaveCustomTplBtn = document.getElementById("layout-save-custom-tpl-btn");
+  const layoutUpdateCustomTplBtn = document.getElementById("layout-update-custom-tpl-btn");
+  const layoutCustomTplListEl = document.getElementById("layout-custom-tpl-list");
+  const layoutSmartAutoTplCheck = document.getElementById("layout-smart-auto-tpl-check");
+  const layoutAutoDriveSourceInput = document.getElementById("layout-auto-drive-source-input");
+  const layoutAutoPickDriveBtn = document.getElementById("layout-auto-pick-drive-btn");
+  const layoutSwapStatusText = document.getElementById("layout-swap-status-text");
+  const layoutSlotGridEl = document.getElementById("layout-slot-grid");
+  const layoutAspectRatioSelect = document.getElementById("layout-aspect-ratio-select");
+  const layoutHeaderTextInput = document.getElementById("layout-header-text");
+  const layoutSubTextInput = document.getElementById("layout-sub-text");
+  const layoutDriveLinksInput = document.getElementById("layout-drive-links-input");
+  const layoutUseCurrentAlbumBtn = document.getElementById("layout-use-current-album-btn");
+  const layoutRenderPreviewBtn = document.getElementById("layout-render-preview-btn");
+  const layoutDownloadPngBtn = document.getElementById("layout-download-png-btn");
+  const layoutInsertGalleryBtn = document.getElementById("layout-insert-gallery-btn");
+  const layoutPreviewWrap = document.getElementById("layout-preview-wrap");
+  const layoutRenderCanvas = document.getElementById("layout-render-canvas");
+
+  let selectedLayoutTpl = "triple-frame";
+  let selectedCustomTplId = "";
+  let uploadedOverlayDataUrl = "";
+  let lastGeneratedLayoutDataUrl = "";
+  let swapSelectedSlotIdx = null;
+  let slotAlignConfigs = {}; // { [slotIndex]: { fit: 'cover'|'contain', pos: 'center'|'top'|'bottom' } }
+
+  function getSlotConfig(idx) {
+    return slotAlignConfigs[idx] || { fit: "cover", pos: "center" };
+  }
+
+  function setSlotConfig(idx, patch) {
+    slotAlignConfigs[idx] = { ...getSlotConfig(idx), ...patch };
+    renderLayoutSlotControls();
+  }
+
+  function getCanvasDimensionsByRatio(ratioKey) {
+    const map = {
+      "2:3": { W: 900, H: 1350 },
+      "9:16": { W: 1080, H: 1920 },
+      "4:5": { W: 1080, H: 1350 },
+      "1:1": { W: 1200, H: 1200 },
+      "3:2": { W: 1500, H: 1000 },
+      "16:9": { W: 1600, H: 900 }
+    };
+    return map[ratioKey] || { W: 900, H: 1350 };
+  }
+
+  function selectBaseLayoutTemplate(tplKey) {
+    selectedLayoutTpl = tplKey;
+    layoutTemplatePicker?.querySelectorAll("[data-layout-tpl]").forEach((el) => {
+      el.classList.toggle("is-selected", el.getAttribute("data-layout-tpl") === tplKey);
+    });
+  }
+
+  layoutOverlayOpacityInput?.addEventListener("input", () => {
+    if (layoutOverlayOpacityVal) {
+      layoutOverlayOpacityVal.textContent = `${layoutOverlayOpacityInput.value}%`;
+    }
+  });
+
+  function loadCustomLayouts() {
+    try {
+      const raw = localStorage.getItem(STORAGE_CUSTOM_LAYOUTS);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveCustomLayoutsList(list) {
+    try {
+      localStorage.setItem(STORAGE_CUSTOM_LAYOUTS, JSON.stringify(list.slice(0, 20)));
+    } catch (_) {}
+  }
+
+  function getLayoutLinksArray() {
+    return String(layoutDriveLinksInput?.value || "")
+      .split(/[\n,]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+
+  function setLayoutLinksArray(arr) {
+    if (!layoutDriveLinksInput) return;
+    layoutDriveLinksInput.value = (arr || []).filter(Boolean).join("\n");
+    renderLayoutSlotControls();
+  }
+
+  function updateSwapStatusBanner() {
+    if (!layoutSwapStatusText) return;
+    if (swapSelectedSlotIdx === null) {
+      layoutSwapStatusText.textContent = "Chọn 2 khung bất kỳ để hoán đổi vị trí";
+    } else {
+      layoutSwapStatusText.textContent = `Đang chọn Khung ${swapSelectedSlotIdx + 1} — hãy bấm "Chọn đổi" ở khung khác để hoán đổi`;
+    }
+  }
+
+  function swapTwoSlots(idxA, idxB) {
+    const next = [...getLayoutLinksArray()];
+    const maxLen = Math.max(idxA + 1, idxB + 1, next.length);
+    while (next.length < maxLen) next.push("");
+    const tmpLink = next[idxA];
+    next[idxA] = next[idxB];
+    next[idxB] = tmpLink;
+
+    const cfgA = getSlotConfig(idxA);
+    const cfgB = getSlotConfig(idxB);
+    slotAlignConfigs[idxA] = cfgB;
+    slotAlignConfigs[idxB] = cfgA;
+
+    swapSelectedSlotIdx = null;
+    setLayoutLinksArray(next.filter((x, i) => x || i < 3));
+    updateSwapStatusBanner();
+    showToast(`Đã hoán đổi vị trí Khung ${idxA + 1} và Khung ${idxB + 1}.`);
+  }
+
+  function renderLayoutSlotControls() {
+    if (!layoutSlotGridEl) return;
+    const links = getLayoutLinksArray();
+    const minSlots = selectedLayoutTpl === "wedding-collage" ? 4 : (selectedLayoutTpl === "editorial-film" ? 2 : 3);
+    const slotCount = Math.max(minSlots, links.length);
+    layoutSlotGridEl.innerHTML = "";
+    updateSwapStatusBanner();
+
+    for (let i = 0; i < slotCount; i++) {
+      const cfg = getSlotConfig(i);
+      const isSwapPicked = swapSelectedSlotIdx === i;
+      const card = document.createElement("div");
+      card.className = `layout-slot-card${isSwapPicked ? " is-swap-selected" : ""}`;
+
+      const head = document.createElement("div");
+      head.className = "layout-slot-head";
+      head.innerHTML = `<span>Khung ${i + 1}</span><span>${links[i] ? "Đã có ảnh" : "Trống"}</span>`;
+
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.value = links[i] || "";
+      inp.placeholder = `Link ảnh khung ${i + 1}`;
+      inp.addEventListener("change", () => {
+        const next = [...getLayoutLinksArray()];
+        while (next.length <= i) next.push("");
+        next[i] = inp.value.trim();
+        setLayoutLinksArray(next.filter((x, idx) => x || idx < slotCount));
+      });
+
+      // Hàng căn chỉnh ảnh từng khung: Lấp đầy (Fill) / Vừa khung (Fit) & Vị trí (Trên / Giữa / Dưới)
+      const alignRow = document.createElement("div");
+      alignRow.className = "layout-slot-align-row";
+
+      const fitBtn = document.createElement("button");
+      fitBtn.type = "button";
+      fitBtn.className = `mini-action-btn${cfg.fit === "contain" ? " is-cover" : ""}`;
+      fitBtn.textContent = cfg.fit === "contain" ? "Vừa khung (Fit)" : "Lấp đầy (Fill)";
+      fitBtn.title = "Chuyển đổi giữa lấp đầy khung và hiển thị trọn ảnh";
+      fitBtn.addEventListener("click", () => {
+        setSlotConfig(i, { fit: cfg.fit === "cover" ? "contain" : "cover" });
+      });
+
+      const posBtn = document.createElement("button");
+      posBtn.type = "button";
+      posBtn.className = "mini-action-btn";
+      const posLabelMap = { center: "Căn: Giữa", top: "Căn: Trên", bottom: "Căn: Dưới" };
+      posBtn.textContent = posLabelMap[cfg.pos] || "Căn: Giữa";
+      posBtn.addEventListener("click", () => {
+        const order = ["center", "top", "bottom"];
+        const nextPos = order[(order.indexOf(cfg.pos) + 1) % order.length];
+        setSlotConfig(i, { pos: nextPos });
+      });
+
+      alignRow.append(fitBtn, posBtn);
+
+      // Hàng hoán đổi 2 khung bất kỳ & di chuyển
+      const btns = document.createElement("div");
+      btns.className = "layout-slot-btns";
+
+      const swapBtn = document.createElement("button");
+      swapBtn.type = "button";
+      swapBtn.className = `mini-action-btn${isSwapPicked ? " is-cover" : ""}`;
+      swapBtn.textContent = isSwapPicked
+        ? "Đang chọn đổi..."
+        : (swapSelectedSlotIdx !== null ? `Đổi với Khung ${swapSelectedSlotIdx + 1}` : "Chọn đổi khung");
+      swapBtn.addEventListener("click", () => {
+        if (swapSelectedSlotIdx === null) {
+          swapSelectedSlotIdx = i;
+          renderLayoutSlotControls();
+        } else if (swapSelectedSlotIdx === i) {
+          swapSelectedSlotIdx = null;
+          renderLayoutSlotControls();
+        } else {
+          swapTwoSlots(swapSelectedSlotIdx, i);
+        }
+      });
+
+      const upBtn = document.createElement("button");
+      upBtn.type = "button";
+      upBtn.className = "mini-action-btn";
+      upBtn.textContent = "↑";
+      upBtn.title = "Đưa lên trước";
+      upBtn.disabled = i === 0;
+      upBtn.addEventListener("click", () => {
+        if (i > 0) swapTwoSlots(i, i - 1);
+      });
+
+      const downBtn = document.createElement("button");
+      downBtn.type = "button";
+      downBtn.className = "mini-action-btn";
+      downBtn.textContent = "↓";
+      downBtn.title = "Đưa xuống sau";
+      downBtn.disabled = i >= slotCount - 1;
+      downBtn.addEventListener("click", () => {
+        if (i < slotCount - 1) swapTwoSlots(i, i + 1);
+      });
+
+      btns.append(swapBtn, upBtn, downBtn);
+      card.append(head, inp, alignRow, btns);
+      layoutSlotGridEl.appendChild(card);
+    }
+  }
+
+  function renderCustomLayoutChips() {
+    if (!layoutCustomTplListEl) return;
+    const list = loadCustomLayouts();
+    layoutCustomTplListEl.innerHTML = "";
+
+    if (!list.length) {
+      layoutCustomTplListEl.innerHTML = `<span class="muted-text">Chưa có mẫu layout PSD/PNG nào được lưu.</span>`;
+      if (layoutUpdateCustomTplBtn) layoutUpdateCustomTplBtn.disabled = true;
+      return;
+    }
+
+    list.forEach((tpl) => {
+      const chip = document.createElement("div");
+      chip.className = `layout-custom-chip${selectedCustomTplId === tpl.id ? " is-active" : ""}`;
+
+      const nameBtn = document.createElement("button");
+      nameBtn.type = "button";
+      nameBtn.style.cssText = "border:none; background:transparent; font-weight:700; color:inherit; padding:0;";
+      nameBtn.textContent = `${tpl.name} (${tpl.sourceExt || "PNG/PSD"})`;
+      nameBtn.addEventListener("click", () => {
+        selectedCustomTplId = tpl.id;
+        uploadedOverlayDataUrl = tpl.overlayDataUrl || "";
+        if (layoutCustomNameInput) layoutCustomNameInput.value = tpl.name || "";
+        if (layoutHeaderTextInput) layoutHeaderTextInput.value = tpl.headerText || "";
+        if (layoutSubTextInput) layoutSubTextInput.value = tpl.subText || "";
+        if (layoutAspectRatioSelect && tpl.aspectRatio) layoutAspectRatioSelect.value = tpl.aspectRatio;
+        if (layoutOverlayOpacityInput && typeof tpl.overlayOpacity === "number") {
+          layoutOverlayOpacityInput.value = String(tpl.overlayOpacity);
+          if (layoutOverlayOpacityVal) layoutOverlayOpacityVal.textContent = `${tpl.overlayOpacity}%`;
+        }
+        if (layoutUpdateCustomTplBtn) layoutUpdateCustomTplBtn.disabled = false;
+        selectBaseLayoutTemplate(tpl.baseTpl || "triple-frame");
+        renderCustomLayoutChips();
+        showToast(`Đã áp dụng mẫu layout "${tpl.name}".`);
+      });
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.style.cssText = "border:none; background:transparent; color:var(--danger); font-weight:700; padding:0 2px;";
+      delBtn.textContent = "✕";
+      delBtn.title = "Xóa mẫu layout này";
+      delBtn.addEventListener("click", () => {
+        const next = loadCustomLayouts().filter((x) => x.id !== tpl.id);
+        saveCustomLayoutsList(next);
+        if (selectedCustomTplId === tpl.id) {
+          selectedCustomTplId = "";
+          uploadedOverlayDataUrl = "";
+          if (layoutUpdateCustomTplBtn) layoutUpdateCustomTplBtn.disabled = true;
+        }
+        renderCustomLayoutChips();
+        showToast("Đã xóa mẫu layout tùy chỉnh.");
+      });
+
+      chip.append(nameBtn, delBtn);
+      layoutCustomTplListEl.appendChild(chip);
+    });
+  }
+
+  async function extractImageFromPsdOrPngFile(file) {
+    const lowerName = String(file.name || "").toLowerCase();
+    if (lowerName.endsWith(".png") || file.type === "image/png") {
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("Không đọc được file PNG."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const buf = await file.arrayBuffer();
+    const bytes = new Uint8Array(buf);
+
+    for (let i = 0; i < bytes.length - 8; i++) {
+      if (bytes[i] === 0x89 && bytes[i + 1] === 0x50 && bytes[i + 2] === 0x4E && bytes[i + 3] === 0x47) {
+        const slice = bytes.slice(i);
+        const blob = new Blob([slice], { type: "image/png" });
+        return await new Promise((resolve) => {
+          const r = new FileReader();
+          r.onload = () => resolve(String(r.result || ""));
+          r.readAsDataURL(blob);
+        });
+      }
+    }
+
+    for (let i = 0; i < bytes.length - 4; i++) {
+      if (bytes[i] === 0xFF && bytes[i + 1] === 0xD8 && bytes[i + 2] === 0xFF) {
+        const slice = bytes.slice(i);
+        const blob = new Blob([slice], { type: "image/jpeg" });
+        return await new Promise((resolve) => {
+          const r = new FileReader();
+          r.onload = () => resolve(String(r.result || ""));
+          r.readAsDataURL(blob);
+        });
+      }
+    }
+
+    throw new Error("File PSD không chứa bản xem trước PNG/JPG nhúng sẵn; hãy xuất file PNG từ Photoshop để dùng làm mẫu khung.");
+  }
+
+  layoutPsdPngFileInput?.addEventListener("change", async () => {
+    const file = layoutPsdPngFileInput.files && layoutPsdPngFileInput.files[0];
+    if (!file) return;
+    try {
+      const dataUrl = await extractImageFromPsdOrPngFile(file);
+      uploadedOverlayDataUrl = dataUrl;
+      if (layoutCustomNameInput && !layoutCustomNameInput.value.trim()) {
+        layoutCustomNameInput.value = stripExtension(file.name);
+      }
+      showToast(`Đã tải mẫu từ tệp "${file.name}".`);
+    } catch (err) {
+      showToast(err.message || "Không thể đọc tệp layout.", true);
+    }
+  });
+
+  layoutSaveCustomTplBtn?.addEventListener("click", () => {
+    const name = String(layoutCustomNameInput?.value || "").trim() || `Mẫu layout ${formatTodayVN()}`;
+    const ext = (layoutPsdPngFileInput?.files?.[0]?.name || "").toLowerCase().endsWith(".psd") ? "PSD" : "PNG";
+    const list = loadCustomLayouts();
+    const newTpl = {
+      id: `tpl_${Date.now()}`,
+      name,
+      sourceExt: ext,
+      baseTpl: selectedLayoutTpl,
+      aspectRatio: layoutAspectRatioSelect?.value || "2:3",
+      overlayOpacity: Number(layoutOverlayOpacityInput?.value ?? 35),
+      overlayDataUrl: uploadedOverlayDataUrl || "",
+      headerText: String(layoutHeaderTextInput?.value || "").trim(),
+      subText: String(layoutSubTextInput?.value || "").trim()
+    };
+    list.unshift(newTpl);
+    saveCustomLayoutsList(list);
+    selectedCustomTplId = newTpl.id;
+    if (layoutUpdateCustomTplBtn) layoutUpdateCustomTplBtn.disabled = false;
+    renderCustomLayoutChips();
+    showToast(`Đã lưu mẫu layout "${name}".`);
+  });
+
+  layoutUpdateCustomTplBtn?.addEventListener("click", () => {
+    if (!selectedCustomTplId) return;
+    const list = loadCustomLayouts();
+    const idx = list.findIndex((x) => x.id === selectedCustomTplId);
+    if (idx === -1) return;
+    const nextName = String(layoutCustomNameInput?.value || "").trim() || list[idx].name;
+    list[idx] = {
+      ...list[idx],
+      name: nextName,
+      baseTpl: selectedLayoutTpl,
+      aspectRatio: layoutAspectRatioSelect?.value || list[idx].aspectRatio || "2:3",
+      overlayOpacity: Number(layoutOverlayOpacityInput?.value ?? 35),
+      overlayDataUrl: uploadedOverlayDataUrl || list[idx].overlayDataUrl || "",
+      headerText: String(layoutHeaderTextInput?.value || "").trim(),
+      subText: String(layoutSubTextInput?.value || "").trim()
+    };
+    saveCustomLayoutsList(list);
+    renderCustomLayoutChips();
+    showToast(`Đã cập nhật mẫu layout "${nextName}".`);
+  });
+
+  function chooseSmartTemplateByCount(count) {
+    if (count <= 2) return "editorial-film";
+    if (count === 3) return "triple-frame";
+    return "wedding-collage";
+  }
+
+  // Tự động xếp khung thông minh từ link Google Drive
+  layoutAutoPickDriveBtn?.addEventListener("click", async () => {
+    const rawSource = String(layoutAutoDriveSourceInput?.value || "").trim();
+    if (!rawSource) {
+      showToast("Vui lòng nhập link thư mục hoặc link ảnh Google Drive.", true);
+      return;
+    }
+
+    layoutAutoPickDriveBtn.disabled = true;
+    layoutAutoPickDriveBtn.textContent = "Đang xếp...";
+
+    try {
+      const folderId = extractDriveFolderId(rawSource);
+      let allCandidateUrls = [];
+      let detectedName = "";
+
+      if (folderId) {
+        const res = await fetchAllImagesFromDriveFolder(folderId);
+        detectedName = String(res?.folderName || "").trim();
+        const files = Array.isArray(res?.files) ? res.files : [];
+        allCandidateUrls = files.map((f) => `https://drive.google.com/file/d/${f.id}/view`);
+      } else {
+        const tokens = rawSource.split(/[\n,\s]+/).map((s) => s.trim()).filter(Boolean);
+        allCandidateUrls = tokens.map((t) => {
+          const fid = extractDriveFileId(t);
+          return fid ? `https://drive.google.com/file/d/${fid}/view` : t;
+        });
+      }
+
+      if (!allCandidateUrls.length) {
+        throw new Error("Không tìm thấy ảnh hợp lệ từ liên kết Drive đã nhập.");
+      }
+
+      const useSmartTpl = Boolean(layoutSmartAutoTplCheck?.checked);
+      if (useSmartTpl) {
+        const autoTpl = chooseSmartTemplateByCount(allCandidateUrls.length);
+        selectBaseLayoutTemplate(autoTpl);
+        if (detectedName && layoutHeaderTextInput && !layoutHeaderTextInput.value.trim()) {
+          layoutHeaderTextInput.value = detectedName;
+        }
+      }
+
+      const needCount = selectedLayoutTpl === "wedding-collage" ? 5 : (selectedLayoutTpl === "triple-frame" ? 3 : 2);
+      const picked = allCandidateUrls.slice(0, needCount);
+      slotAlignConfigs = {};
+      swapSelectedSlotIdx = null;
+      setLayoutLinksArray(picked);
+
+      if (useSmartTpl) {
+        await renderLayoutCanvas();
+      } else {
+        showToast(`Đã tự động xếp ${picked.length} ảnh từ Google Drive.`);
+      }
+    } catch (err) {
+      showToast(err.message || "Không thể tự động xếp khung từ Drive.", true);
+    } finally {
+      layoutAutoPickDriveBtn.disabled = false;
+      layoutAutoPickDriveBtn.textContent = "Tự động xếp khung";
+    }
+  });
+
+  layoutDriveLinksInput?.addEventListener("input", renderLayoutSlotControls);
+
+  layoutTemplatePicker?.querySelectorAll("[data-layout-tpl]").forEach((card) => {
+    card.addEventListener("click", () => {
+      const tplKey = card.getAttribute("data-layout-tpl") || "triple-frame";
+      selectedCustomTplId = "";
+      uploadedOverlayDataUrl = "";
+      if (layoutUpdateCustomTplBtn) layoutUpdateCustomTplBtn.disabled = true;
+      selectBaseLayoutTemplate(tplKey);
+      renderCustomLayoutChips();
+      renderLayoutSlotControls();
+    });
+  });
+
+  openLayoutBuilderBtn?.addEventListener("click", () => {
+    lastGeneratedLayoutDataUrl = "";
+    swapSelectedSlotIdx = null;
+    if (layoutDownloadPngBtn) layoutDownloadPngBtn.disabled = true;
+    if (layoutInsertGalleryBtn) layoutInsertGalleryBtn.disabled = true;
+    if (layoutPreviewWrap) layoutPreviewWrap.hidden = true;
+    renderCustomLayoutChips();
+    renderLayoutSlotControls();
+    openModal(layoutBuilderModal);
+  });
+
+  layoutUseCurrentAlbumBtn?.addEventListener("click", async () => {
+    const sourceList = activeDisplayPhotos && activeDisplayPhotos.length ? activeDisplayPhotos : unsortedAlbumPhotos;
+    if (!sourceList || !sourceList.length) {
+      showToast("Album hiện tại chưa có ảnh để lấy.", true);
+      return;
+    }
+    const useSmartTpl = Boolean(layoutSmartAutoTplCheck?.checked);
+    if (useSmartTpl) {
+      selectBaseLayoutTemplate(chooseSmartTemplateByCount(sourceList.length));
+      if (currentAlbum?.title && layoutHeaderTextInput && !layoutHeaderTextInput.value.trim()) {
+        layoutHeaderTextInput.value = currentAlbum.title;
+      }
+    }
+    const maxCount = selectedLayoutTpl === "wedding-collage" ? 5 : (selectedLayoutTpl === "triple-frame" ? 3 : 2);
+    const pickedUrls = sourceList.slice(0, maxCount).map((p) => p.url).filter(Boolean);
+    slotAlignConfigs = {};
+    swapSelectedSlotIdx = null;
+    setLayoutLinksArray(pickedUrls);
+    if (useSmartTpl) {
+      await renderLayoutCanvas();
+    } else {
+      showToast(`Đã điền ${pickedUrls.length} link ảnh từ album đang mở.`);
+    }
+  });
+
+  function loadCanvasImage(rawUrl) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      loadImageWithFallback(img, rawUrl, 1200, {
+        onLoad: () => resolve(img),
+        onError: () => reject(new Error("Không tải được ảnh từ liên kết Drive."))
+      });
+    });
+  }
+
+  function loadDataUrlImage(dataUrl) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("Không thể vẽ lớp ảnh từ file PSD/PNG."));
+      img.src = dataUrl;
+    });
+  }
+
+  function drawAlignedImage(ctx, img, dx, dy, dw, dh, cfg = { fit: "cover", pos: "center" }) {
+    if (!img || !img.naturalWidth || !img.naturalHeight) return;
+    const iw = img.naturalWidth;
+    const ih = img.naturalHeight;
+    const fitMode = cfg?.fit || "cover";
+    const posMode = cfg?.pos || "center";
+
+    if (fitMode === "contain") {
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(dx, dy, dw, dh);
+      const scale = Math.min(dw / iw, dh / ih);
+      const rw = iw * scale;
+      const rh = ih * scale;
+      const rx = dx + (dw - rw) / 2;
+      let ry = dy + (dh - rh) / 2;
+      if (posMode === "top") ry = dy;
+      else if (posMode === "bottom") ry = dy + (dh - rh);
+      ctx.drawImage(img, 0, 0, iw, ih, rx, ry, rw, rh);
+      return;
+    }
+
+    const scale = Math.max(dw / iw, dh / ih);
+    const sw = dw / scale;
+    const sh = dh / scale;
+    const sx = Math.max(0, (iw - sw) / 2);
+    let sy = Math.max(0, (ih - sh) / 2);
+    if (posMode === "top") sy = 0;
+    else if (posMode === "bottom") sy = Math.max(0, ih - sh);
+    ctx.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh);
+  }
+
+  async function renderLayoutCanvas() {
+    if (!layoutRenderCanvas) return;
+    const rawLinks = getLayoutLinksArray();
+
+    if (!rawLinks.length) {
+      showToast("Vui lòng nhập ít nhất một link ảnh Google Drive.", true);
+      return;
+    }
+
+    layoutRenderPreviewBtn.disabled = true;
+    layoutRenderPreviewBtn.textContent = "Đang ghép...";
+
+    try {
+      const loadedImgs = [];
+      for (const u of rawLinks) {
+        try {
+          const im = await loadCanvasImage(u);
+          loadedImgs.push(im);
+        } catch (_) {}
+      }
+
+      if (!loadedImgs.length) {
+        throw new Error("Không tải được ảnh nào từ các liên kết Google Drive đã nhập.");
+      }
+
+      const ratioKey = layoutAspectRatioSelect?.value || "2:3";
+      const { W, H } = getCanvasDimensionsByRatio(ratioKey);
+      const isLandscape = W > H;
+
+      const ctx = layoutRenderCanvas.getContext("2d");
+      layoutRenderCanvas.width = W;
+      layoutRenderCanvas.height = H;
+
+      const bgImg = loadedImgs[0];
+      const mainTitle = String(layoutHeaderTextInput?.value || "").trim();
+      const subText = String(layoutSubTextInput?.value || "").trim();
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      ctx.filter = "blur(18px) brightness(0.92)";
+      drawAlignedImage(ctx, bgImg, -40, -40, W + 80, H + 80, { fit: "cover", pos: "center" });
+      ctx.restore();
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.24)";
+      ctx.fillRect(0, 0, W, H);
+
+      if (selectedLayoutTpl === "triple-frame") {
+        if (isLandscape) {
+          // Bố cục ngang: 3 khung xếp hàng ngang trên nền trắng
+          const cardX = Math.round(W * 0.08);
+          const cardY = Math.round(H * 0.14);
+          const cardW = Math.round(W * 0.84);
+          const cardH = Math.round(H * 0.72);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(cardX, cardY, cardW, cardH);
+
+          const padX = 36;
+          const padY = 38;
+          const gapX = 18;
+          const slotW = Math.floor((cardW - padX * 2 - gapX * 2) / 3);
+          const slotH = cardH - padY * 2;
+
+          for (let i = 0; i < 3; i++) {
+            const photo = loadedImgs[i] || loadedImgs[loadedImgs.length - 1];
+            const sx = cardX + padX + i * (slotW + gapX);
+            drawAlignedImage(ctx, photo, sx, cardY + padY, slotW, slotH, getSlotConfig(i));
+          }
+        } else {
+          // Bố cục dọc / vuông: Khung trắng trung tâm ghép 3 ảnh dọc nối tiếp
+          const cardX = Math.round(W * 0.215);
+          const cardY = Math.round(H * 0.09);
+          const cardW = Math.round(W * 0.57);
+          const cardH = Math.round(H * 0.82);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(cardX, cardY, cardW, cardH);
+
+          const padX = Math.round(cardW * 0.09);
+          const padTop = Math.round(cardH * 0.04);
+          const gapY = 18;
+          const slotW = cardW - padX * 2;
+          const slotH = Math.floor((cardH - padTop * 2 - gapY * 2) / 3);
+
+          for (let i = 0; i < 3; i++) {
+            const photo = loadedImgs[i] || loadedImgs[loadedImgs.length - 1];
+            const sy = cardY + padTop + i * (slotH + gapY);
+            drawAlignedImage(ctx, photo, cardX + padX, sy, slotW, slotH, getSlotConfig(i));
+          }
+        }
+
+        if (mainTitle) {
+          ctx.fillStyle = "#334155";
+          ctx.font = "600 24px Inter, sans-serif";
+          ctx.fillText(mainTitle, 56, 68);
+        }
+        if (subText) {
+          ctx.fillStyle = "#475569";
+          ctx.font = "500 18px Inter, sans-serif";
+          ctx.fillText(subText, 56, 98);
+        }
+      } else if (selectedLayoutTpl === "editorial-film") {
+        const cardX = Math.round(W * (isLandscape ? 0.16 : 0.2));
+        const cardY = Math.round(H * 0.1);
+        const cardW = Math.round(W * (isLandscape ? 0.68 : 0.6));
+        const cardH = Math.round(H * 0.8);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(cardX, cardY, cardW, cardH);
+
+        if (mainTitle) {
+          ctx.fillStyle = "#0f172a";
+          ctx.textAlign = "center";
+          ctx.font = "700 32px Inter, sans-serif";
+          ctx.fillText(mainTitle, cardX + cardW / 2, cardY + 76);
+        }
+
+        const photo = loadedImgs[1] || loadedImgs[0];
+        const slotIdx = loadedImgs[1] ? 1 : 0;
+        const imgX = cardX + Math.round(cardW * 0.085);
+        const imgY = cardY + 115;
+        const imgW = cardW - Math.round(cardW * 0.17);
+        const imgH = Math.max(240, cardH - 235);
+        drawAlignedImage(ctx, photo, imgX, imgY, imgW, imgH, getSlotConfig(slotIdx));
+
+        if (subText) {
+          ctx.fillStyle = "#334155";
+          ctx.textAlign = "center";
+          ctx.font = "600 18px Inter, sans-serif";
+          ctx.fillText(subText, cardX + cardW / 2, imgY + imgH + 56);
+        }
+        ctx.textAlign = "start";
+      } else {
+        // Collage sự kiện co giãn theo tỷ lệ W x H
+        const heroPhoto = loadedImgs[1] || loadedImgs[0];
+        drawAlignedImage(ctx, heroPhoto, Math.round(W * 0.29), Math.round(H * 0.1), Math.round(W * 0.62), Math.round(H * 0.46), getSlotConfig(1));
+
+        const smallTop = loadedImgs[2] || loadedImgs[0];
+        drawAlignedImage(ctx, smallTop, Math.round(W * 0.08), Math.round(H * 0.05), Math.round(W * 0.24), Math.round(H * 0.14), getSlotConfig(2));
+
+        const bottomLeft = loadedImgs[3] || loadedImgs[0];
+        drawAlignedImage(ctx, bottomLeft, Math.round(W * 0.13), Math.round(H * 0.6), Math.round(W * 0.3), Math.round(H * 0.33), getSlotConfig(3));
+
+        const bottomRight = loadedImgs[4] || loadedImgs[1] || loadedImgs[0];
+        drawAlignedImage(ctx, bottomRight, Math.round(W * 0.46), Math.round(H * 0.71), Math.round(W * 0.45), Math.round(H * 0.22), getSlotConfig(4));
+
+        if (mainTitle) {
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "700 28px Inter, sans-serif";
+          ctx.fillText(mainTitle, Math.round(W * 0.05), Math.round(H * 0.42));
+        }
+        if (subText) {
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = "600 22px Inter, sans-serif";
+          ctx.fillText(subText, Math.round(W * 0.05), Math.round(H * 0.455));
+        }
+      }
+
+      if (uploadedOverlayDataUrl) {
+        try {
+          const ovImg = await loadDataUrlImage(uploadedOverlayDataUrl);
+          const opacityPct = Number(layoutOverlayOpacityInput?.value ?? 35);
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, Math.max(0, opacityPct / 100));
+          drawAlignedImage(ctx, ovImg, 0, 0, W, H, { fit: "cover", pos: "center" });
+          ctx.restore();
+        } catch (_) {}
+      }
+
+      lastGeneratedLayoutDataUrl = layoutRenderCanvas.toDataURL("image/jpeg", 0.92);
+      if (layoutPreviewWrap) layoutPreviewWrap.hidden = false;
+      if (layoutDownloadPngBtn) layoutDownloadPngBtn.disabled = false;
+      if (layoutInsertGalleryBtn) layoutInsertGalleryBtn.disabled = false;
+      showToast(`Đã ghép layout tỷ lệ ${ratioKey} (${W}×${H}px).`);
+    } catch (err) {
+      showToast(err.message || "Không thể ghép layout lúc này.", true);
+    } finally {
+      layoutRenderPreviewBtn.disabled = false;
+      layoutRenderPreviewBtn.textContent = "Xem trước layout";
+    }
+  }
+
+  layoutRenderPreviewBtn?.addEventListener("click", renderLayoutCanvas);
+
+  layoutDownloadPngBtn?.addEventListener("click", () => {
+    if (!lastGeneratedLayoutDataUrl) return;
+    const ratioSlug = (layoutAspectRatioSelect?.value || "2:3").replace(":", "x");
+    const a = document.createElement("a");
+    a.href = lastGeneratedLayoutDataUrl;
+    a.download = `${selectedLayoutTpl}-${ratioSlug}-${Date.now()}.jpg`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast("Đã tải ảnh layout về máy.");
+  });
+
+  layoutInsertGalleryBtn?.addEventListener("click", () => {
+    if (!lastGeneratedLayoutDataUrl || !currentAlbum) return;
+    const newItem = {
+      url: lastGeneratedLayoutDataUrl,
+      caption: mainTitleOrDefault(),
+      fileName: `${selectedLayoutTpl}-layout.jpg`,
+      timestamp: Date.now()
+    };
+    unsortedAlbumPhotos = [newItem, ...unsortedAlbumPhotos];
+    applySortAndRender(currentAlbum);
+    closeModal(layoutBuilderModal);
+    showToast("Đã thêm ảnh layout vào album đang xem.");
+  });
+
+  function mainTitleOrDefault() {
+    const t = String(layoutHeaderTextInput?.value || "").trim();
+    return t || "Ảnh ghép layout";
+  }
 
   /* -----------------------------------------------------------------------
    * Bootstrap App & Khôi phục mọi link cũ
