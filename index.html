@@ -2139,7 +2139,7 @@
 
       <nav class="topbar-nav" aria-label="Điều hướng chính">
         <button type="button" class="nav-pill active" id="nav-create-btn">Tạo Album</button>
-        <button type="button" class="nav-pill" id="nav-library-btn">
+        <button type="button" class="nav-pill" id="nav-library-btn" hidden>
           <span>Thư viện</span>
           <span class="nav-count" id="nav-album-count">0</span>
         </button>
@@ -2338,8 +2338,8 @@
       </div>
     </section>
 
-    <!-- SAVED ALBUMS LIBRARY -->
-    <section class="library-section" id="library-section">
+    <!-- SAVED ALBUMS LIBRARY (Chỉ hiển thị khi đã đăng nhập) -->
+    <section class="library-section" id="library-section" hidden>
       <div class="container">
         <div class="section-head">
           <div>
@@ -3303,7 +3303,7 @@
 
     function saveAlbums() {
       try { localStorage.setItem(STORAGE_ALBUMS, JSON.stringify(albums.slice(0, 50))); } catch (_) {}
-      navAlbumCount.textContent = String(albums.length);
+      navAlbumCount.textContent = String(getCurrentUserOwnedAlbums().length);
     }
 
     function saveFavorites() {
@@ -3664,7 +3664,7 @@
     navLibraryBtn.addEventListener("click", () => showHomeView(true));
     $("nav-guide-btn").addEventListener("click", () => openModal($("guide-modal")));
     $("hero-guide-btn").addEventListener("click", () => openModal($("guide-modal")));
-    $("back-to-library-btn").addEventListener("click", () => showHomeView(true));
+    $("back-to-library-btn").addEventListener("click", () => showHomeView(Boolean(currentUser)));
 
     // =========================================================================
     // CREATOR: IMPORT MODE & LIVE DETECTION
@@ -3853,9 +3853,27 @@
       renderAlbumsLibrary();
     });
 
+    function getCurrentUserOwnedAlbums() {
+      if (!currentUser || !currentUser.username) return [];
+      const myU = normalizeUsername(currentUser.username);
+      return albums.filter(a => normalizeUsername(a.owner || a.ownerUsername || a.createdBy || "") === myU);
+    }
+
     function renderAlbumsLibrary() {
-      navAlbumCount.textContent = String(albums.length);
-      const list = albums.filter(a => {
+      const libSection = $("library-section");
+      const loggedIn = Boolean(currentUser && currentUser.username);
+      if (!loggedIn) {
+        if (libSection) libSection.hidden = true;
+        navAlbumCount.textContent = "0";
+        albumsGrid.innerHTML = "";
+        return;
+      }
+
+      if (libSection) libSection.hidden = false;
+      const ownedAlbums = getCurrentUserOwnedAlbums();
+      navAlbumCount.textContent = String(ownedAlbums.length);
+
+      const list = ownedAlbums.filter(a => {
         const matchCat = libraryCategoryFilter === "all" || a.category === libraryCategoryFilter;
         const matchSearch = !librarySearch ||
           (a.title || "").toLowerCase().includes(librarySearch) ||
@@ -4898,6 +4916,11 @@
       $("header-login-btn").hidden = loggedIn || isLockedSingleMode;
       $("header-register-btn").hidden = loggedIn || isLockedSingleMode;
       $("header-user-menu-wrap").hidden = !loggedIn || isLockedSingleMode;
+      navLibraryBtn.hidden = !loggedIn || isLockedSingleMode;
+      const libSection = $("library-section");
+      if (libSection) libSection.hidden = !loggedIn;
+      const backBtnSpan = $("back-to-library-btn")?.querySelector("span");
+      if (backBtnSpan) backBtnSpan.textContent = loggedIn ? "Thư viện Album" : "Trang chủ";
 
       if (loggedIn) {
         const label = currentUser.displayName || currentUser.username;
@@ -4908,6 +4931,7 @@
         $("dropdown-users-btn").hidden = !isAdmin;
         $("admin-tab-users-btn").hidden = !isAdmin;
       }
+      renderAlbumsLibrary();
     }
 
     $("header-user-chip").addEventListener("click", (e) => {
@@ -5131,7 +5155,7 @@
     function renderAdminAlbumsPanel() {
       const isAdmin = currentUser?.role === "admin";
       const myU = normalizeUsername(currentUser?.username);
-      const list = isAdmin ? albums : albums.filter(a => !a.owner || a.owner === "guest" || normalizeUsername(a.owner) === myU);
+      const list = isAdmin ? albums : albums.filter(a => normalizeUsername(a.owner || a.ownerUsername || a.createdBy || "") === myU);
       $("admin-albums-summary").textContent = `${list.length} album (${isAdmin ? "Toàn hệ thống" : "Của bạn"})`;
       const box = $("admin-albums-list");
       box.innerHTML = "";
