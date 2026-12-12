@@ -1617,11 +1617,15 @@
     .lightbox {
       position: fixed;
       inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
       z-index: 95;
-      background: rgba(9, 9, 11, 0.96);
+      background: #09090b;
       color: #ffffff;
       display: flex;
       flex-direction: column;
+      overflow: hidden;
       opacity: 0;
       pointer-events: none;
       transition: opacity 220ms ease;
@@ -1687,21 +1691,30 @@
     .lb-btn.icon-only { width: 36px; padding: 0; justify-content: center; }
 
     .lb-stage {
-      flex: 1;
+      flex: 1 1 0%;
+      min-height: 0;
+      min-width: 0;
       position: relative;
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       overflow: hidden;
-      padding: 18px 68px;
+      padding: 14px 72px;
     }
 
     .lb-stage img {
       max-width: 100%;
       max-height: 100%;
+      width: auto;
+      height: auto;
       object-fit: contain;
       border-radius: 6px;
-      transition: transform 240ms var(--ease);
+      transition: transform 240ms var(--ease), opacity 180ms ease;
       cursor: zoom-in;
+      user-select: none;
+    }
+    .lb-stage img.is-loading {
+      opacity: 0.35;
     }
     .lb-stage img.zoomed {
       transform: scale(1.85);
@@ -1712,10 +1725,12 @@
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
+      z-index: 5;
       width: 46px;
       height: 46px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
       color: #ffffff;
       display: grid;
       place-items: center;
@@ -1769,28 +1784,51 @@
     .lb-note-input:focus { outline: none; border-color: var(--rose); }
 
     .lb-filmstrip {
+      position: relative;
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       gap: 8px;
+      width: 100%;
       overflow-x: auto;
-      padding-bottom: 2px;
+      overflow-y: hidden;
+      padding: 6px 12px 8px;
+      cursor: grab;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.35) rgba(255, 255, 255, 0.06);
+      -webkit-overflow-scrolling: touch;
+      user-select: none;
     }
+    .lb-filmstrip.is-dragging {
+      cursor: grabbing;
+    }
+    .lb-filmstrip::-webkit-scrollbar { height: 6px; }
+    .lb-filmstrip::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.06); border-radius: 99px; }
+    .lb-filmstrip::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.35); border-radius: 99px; }
+    .lb-filmstrip::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.55); }
+
     .lb-thumb {
-      width: 52px;
-      height: 40px;
+      width: 58px;
+      height: 44px;
       border-radius: 6px;
       overflow: hidden;
-      flex-shrink: 0;
-      opacity: 0.5;
+      flex: 0 0 auto;
+      opacity: 0.48;
+      background: #1c1c21;
       border: 2px solid transparent;
       cursor: pointer;
       position: relative;
-      transition: opacity var(--t-fast), border-color var(--t-fast);
+      transition: opacity var(--t-fast), border-color var(--t-fast), transform var(--t-fast), box-shadow var(--t-fast);
     }
+    .lb-thumb:first-child { margin-left: auto; }
+    .lb-thumb:last-child { margin-right: auto; }
+    .lb-thumb:hover { opacity: 0.85; }
     .lb-thumb.active {
       opacity: 1;
       border-color: #ffffff;
+      box-shadow: 0 0 0 2px var(--rose);
+      transform: scale(1.06);
+      z-index: 2;
     }
     .lb-thumb.is-liked::after {
       content: "♥";
@@ -1799,9 +1837,14 @@
       right: 3px;
       font-size: 10px;
       color: #fb7185;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+      text-shadow: 0 1px 3px rgba(0,0,0,0.85);
     }
-    .lb-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .lb-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
 
     /* =========================================================================
      * TOAST & FOOTER
@@ -4566,29 +4609,59 @@
     });
 
     // =========================================================================
-    // PRO LIGHTBOX
+    // PRO LIGHTBOX (Fit toàn ảnh + Lazy Filmstrip + Cuộn chuột ngang mượt)
     // =========================================================================
+    let lbThumbObserver = null;
+    let lbFilmstripBuiltFor = null;
+    let lbLastWheelNavAt = 0;
+
+    function loadFilmstripThumbEl(thumbEl) {
+      if (!thumbEl || thumbEl.dataset.loaded === "1") return;
+      const rawUrl = thumbEl.dataset.url;
+      if (!rawUrl) return;
+      thumbEl.dataset.loaded = "1";
+      const img = thumbEl.querySelector("img");
+      if (img) loadImageWithFallback(img, rawUrl, 160);
+    }
+
+    function scrollFilmstripToIndex(idx, instant = false) {
+      const targetThumb = lbFilmstrip.children[idx];
+      if (!targetThumb) return;
+      // Load active thumb & nearby thumbs immediately for instant crispness
+      for (let k = Math.max(0, idx - 10); k <= Math.min(lbFilmstrip.children.length - 1, idx + 10); k++) {
+        loadFilmstripThumbEl(lbFilmstrip.children[k]);
+      }
+      const stripRect = lbFilmstrip.getBoundingClientRect();
+      const thumbRect = targetThumb.getBoundingClientRect();
+      const delta = (thumbRect.left - stripRect.left) - (lbFilmstrip.clientWidth / 2) + (thumbRect.width / 2);
+      const nextLeft = Math.max(0, Math.min(lbFilmstrip.scrollWidth - lbFilmstrip.clientWidth, lbFilmstrip.scrollLeft + delta));
+      lbFilmstrip.scrollTo({ left: nextLeft, behavior: instant ? "auto" : "smooth" });
+    }
+
     function openLightbox(displayIdx) {
       if (!filteredPhotos.length) return;
       lightboxIndex = Math.max(0, Math.min(displayIdx, filteredPhotos.length - 1));
-      renderLightboxSlide();
       renderLightboxFilmstrip();
       lightbox.classList.add("open");
       lightbox.setAttribute("aria-hidden", "false");
       document.body.classList.add("no-scroll");
+      renderLightboxSlide(true);
     }
 
     function closeLightbox() {
       lightbox.classList.remove("open");
       lightbox.setAttribute("aria-hidden", "true");
       lbImg.classList.remove("zoomed");
+      lbCurrentPhotoUrl = "";
       if (!document.querySelector(".modal.open, .drawer-root.open")) {
         document.body.classList.remove("no-scroll");
       }
       renderPhotoGrid();
     }
 
-    function renderLightboxSlide() {
+    let lbCurrentPhotoUrl = "";
+
+    function renderLightboxSlide(instantScroll = false) {
       const item = filteredPhotos[lightboxIndex];
       if (!item) return;
       const { photo, idx, key } = item;
@@ -4597,8 +4670,17 @@
 
       lbCounter.textContent = `${lightboxIndex + 1} / ${filteredPhotos.length}`;
       lbFilename.textContent = photo.fileName;
-      lbImg.classList.remove("zoomed");
-      loadImageWithFallback(lbImg, photo.url, "orig");
+
+      if (lbCurrentPhotoUrl !== photo.url) {
+        lbCurrentPhotoUrl = photo.url;
+        lbImg.classList.remove("zoomed");
+        lbImg.classList.add("is-loading");
+        lbImg.onload = () => lbImg.classList.remove("is-loading");
+        loadImageWithFallback(lbImg, photo.url, "orig");
+        if (lbImg.complete && lbImg.naturalWidth > 0) {
+          lbImg.classList.remove("is-loading");
+        }
+      }
 
       lbHeartBtn.classList.toggle("is-liked", liked);
       lbHeartLabel.textContent = liked ? "Đã chọn" : "Yêu thích";
@@ -4609,27 +4691,101 @@
         btn.classList.toggle("active", activeTags.includes(btn.getAttribute("data-lbtag")));
       });
 
-      lbFilmstrip.querySelectorAll(".lb-thumb").forEach((el, i) => {
-        el.classList.toggle("active", i === lightboxIndex);
-        if (i === lightboxIndex) el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-      });
+      const prevActive = lbFilmstrip.querySelector(".lb-thumb.active");
+      if (prevActive) prevActive.classList.remove("active");
+      const nextActive = lbFilmstrip.children[lightboxIndex];
+      if (nextActive) nextActive.classList.add("active");
+
+      requestAnimationFrame(() => scrollFilmstripToIndex(lightboxIndex, instantScroll));
     }
 
     function renderLightboxFilmstrip() {
+      if (lbThumbObserver) lbThumbObserver.disconnect();
       lbFilmstrip.innerHTML = "";
+
+      if ("IntersectionObserver" in window) {
+        lbThumbObserver = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              loadFilmstripThumbEl(entry.target);
+              lbThumbObserver.unobserve(entry.target);
+            }
+          });
+        }, { root: lbFilmstrip, rootMargin: "0px 360px 0px 360px", threshold: 0.01 });
+      }
+
+      const frag = document.createDocumentFragment();
       filteredPhotos.forEach((item, i) => {
         const thumb = document.createElement("div");
         thumb.className = `lb-thumb${i === lightboxIndex ? " active" : ""}${isPhotoLiked(item.photo, item.idx) ? " is-liked" : ""}`;
+        thumb.title = `${i + 1}. ${item.photo.fileName}`;
+        thumb.dataset.url = item.photo.url;
+        thumb.dataset.index = String(i);
         const img = document.createElement("img");
-        loadImageWithFallback(img, item.photo.url, 160);
+        img.alt = "";
+        img.decoding = "async";
         thumb.appendChild(img);
         thumb.addEventListener("click", () => {
+          if (lbFilmstrip.dataset.wasDragged === "1") return;
           lightboxIndex = i;
-          renderLightboxSlide();
+          renderLightboxSlide(false);
         });
-        lbFilmstrip.appendChild(thumb);
+        if (lbThumbObserver) lbThumbObserver.observe(thumb);
+        else loadFilmstripThumbEl(thumb);
+        frag.appendChild(thumb);
       });
+      lbFilmstrip.appendChild(frag);
+      lbFilmstripBuiltFor = filteredPhotos;
     }
+
+    // Mouse wheel horizontal scroll on filmstrip
+    lbFilmstrip.addEventListener("wheel", (e) => {
+      if (Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
+        e.preventDefault();
+        lbFilmstrip.scrollLeft += e.deltaY * 1.35;
+      }
+    }, { passive: false });
+
+    // Click & drag horizontal scroll on filmstrip
+    (() => {
+      let isDown = false, startX = 0, startScroll = 0, moved = false;
+      lbFilmstrip.addEventListener("mousedown", (e) => {
+        isDown = true;
+        moved = false;
+        lbFilmstrip.dataset.wasDragged = "0";
+        startX = e.pageX;
+        startScroll = lbFilmstrip.scrollLeft;
+        lbFilmstrip.classList.add("is-dragging");
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (!isDown) return;
+        const dx = e.pageX - startX;
+        if (Math.abs(dx) > 5) {
+          moved = true;
+          lbFilmstrip.dataset.wasDragged = "1";
+        }
+        lbFilmstrip.scrollLeft = startScroll - dx;
+      });
+      window.addEventListener("mouseup", () => {
+        if (!isDown) return;
+        isDown = false;
+        lbFilmstrip.classList.remove("is-dragging");
+        if (moved) setTimeout(() => { lbFilmstrip.dataset.wasDragged = "0"; }, 40);
+      });
+    })();
+
+    // Mouse wheel prev/next navigation on main image stage (when not zoomed)
+    $("lb-stage").addEventListener("wheel", (e) => {
+      if (!lightbox.classList.contains("open") || lbImg.classList.contains("zoomed")) return;
+      const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(delta) < 8) return;
+      e.preventDefault();
+      const now = Date.now();
+      if (now - lbLastWheelNavAt < 220) return;
+      lbLastWheelNavAt = now;
+      if (delta > 0) $("lb-next-btn").click();
+      else $("lb-prev-btn").click();
+    }, { passive: false });
 
     $("lb-close-btn").addEventListener("click", closeLightbox);
     $("lb-prev-btn").addEventListener("click", () => {
